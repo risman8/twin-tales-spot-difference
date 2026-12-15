@@ -44,7 +44,7 @@ h1{font-size:42px;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.25)}h1 spa
 @keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.9}}
 @media(max-width:820px){.panels{grid-template-columns:1fr}h1{font-size:30px}}
 </style></head><body><div class="wrap">
-<header><div><h1>Twin <span>Tales</span></h1><div class="sub">Five storybook scenes · 47 differences · streaks, stars &amp; a clean-card bonus</div></div>
+<header><div><h1>Twin <span>Tales</span></h1><div class="sub">Five storybook scenes · 48 differences · streaks, stars &amp; a clean-card bonus</div></div>
 <div class="hud"><div class="pill">🔍 Found <b id="found">0/10</b></div><div class="pill">⭐ Score <b id="score">0</b></div><div class="pill combo">🔥 Streak <b id="streak">×1</b></div><div class="pill">⏱ <b id="time">0:00</b></div><div class="pill">❌ Misses <b id="miss">0</b></div></div></header>
 <div class="levels" id="levels"></div>
 <div class="progress"><i id="prog"></i></div>
@@ -105,7 +105,7 @@ function harbor(v){let s=`<defs><linearGradient id="sky${v}" x1="0" y1="0" x2="0
  s+=R(0,320,600,128,`url(#sea${v})`);
  for(let i=0;i<10;i++)s+=`<path d="M${14+i*62} ${348+(i%3)*32} q13-8 26 0 q13 8 26 0" stroke="rgba(255,255,255,.55)" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
  const fish=(x,y,c)=>E(x,y,13,6,c)+P(`${x-12},${y} ${x-21},${y-7} ${x-21},${y+7}`,c)+C(x+6,y-1,1.8,"#123");
- s+=fish(96,382,"#ffd166")+fish(300,428,"#ff8fab")+(v?"":fish(492,398,"#7bdff2"));
+ s+=fish(96,382,"#ffd166")+fish(300,428,"#ff8fab")+fish(492,398,"#7bdff2");
  const boat=(x,y,sail,hull,flip=1)=>`<g transform="translate(${x} ${y}) scale(${flip} 1)">`+P(`-44,0 44,0 30,25 -30,25`,hull)+R(-3,-66,6,66,"#6b4226")+P(`6,-64 6,-6 40,-6`,sail)+P(`-6,-57 -6,-6 -36,-6`,"#ffffff")+C(0,10,5,"#fff")+C(-20,10,5,"#ffd166")+C(20,10,5,"#ff8fab")+"</g>";
  s+=boat(196,388,v?"#ffd166":"#ffffff","#8a5a3b")+boat(414,420,"#ffffff",v?"#e63946":"#33526e",v?-1:1);
  s+=C(316,402,13,"#ff7b6b")+C(316,402,7,"#fff")+L(316,389,316,378,"#8a5a3b",3);
@@ -194,7 +194,7 @@ function garden(v){let s=`<defs><linearGradient id="ng${v}" x1="0" y1="0" x2="0"
  s+=`<g><ellipse cx="454" cy="394" rx="28" ry="16" fill="#e76f51"/><circle cx="480" cy="381" r="13" fill="#e76f51"/><polygon points="471,372 474,357 481,370" fill="#e76f51"/><polygon points="482,370 491,359 491,374" fill="#e76f51"/><ellipse cx="488" cy="387" rx="8" ry="6" fill="#fff3e2"/><circle cx="483" cy="379" r="2.2" fill="#24304d"/><path d="M430 388 q-27-2-31-25 q21-4 35 13z" fill="#e76f51"/><path d="M399 363 q11-2 17 7 q-9 6-17-7" fill="#fff3e2"/></g>`;
  s+=E(356,446,20,13,"#8a6a4a")+C(374,442,8,"#e8cfa8")+C(377,440,1.8,"#24304d");
  for(let i=0;i<7;i++)s+=L(340+i*7,434,336+i*7,424,"#6b4a2e",2.6);
- if(!v)s+=C(150,118,5,"#ffe066")+C(432,148,4,"#ffe066")+C(250,170,3.6,"#ffe066");
+ if(!v)s+=C(228,140,5,"#ffe066")+C(276,146,4,"#ffe066")+C(250,170,3.6,"#ffe066");
  return s}
 function market(v){let s=`<defs><linearGradient id="mk${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3b3"/><stop offset="1" stop-color="#fff3d6"/></linearGradient></defs>`;
  s+=R(0,0,600,480,`url(#mk${v})`);for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=L(540+Math.cos(a)*40,58+Math.sin(a)*40,540+Math.cos(a)*54,58+Math.sin(a)*54,"#ffb703",5)}s+=C(540,58,32,"#ffb703")+cloud(96,58,.8)+cloud(300,40,.6)+cloud(430,110,.55)+cloud(150,132,.5);
@@ -220,7 +220,7 @@ function market(v){let s=`<defs><linearGradient id="mk${v}" x1="0" y1="0" x2="0"
  // balloons (one missing), birds, dog, crates, flowers
  const bal=(x,y,c)=>E(x,y,17,21,c)+P(`${x-4},${y+21} ${x+4},${y+21} ${x},${y+28}`,c)+`<path d="M${x} ${y+28}q6 22-2 40" stroke="#8a5a3b" stroke-width="2" fill="none"/>`;
  s+=bal(206,150,"#e63946")+bal(244,128,"#ffd166")+(v?"":bal(282,152,"#2ec4b6"));
- s+=bird(392,96)+bird(436,76,v?-1:1);
+ s+=bird(392,96)+(v?"":bird(436,76));
  s+=`<g><ellipse cx="150" cy="448" rx="25" ry="14" fill="#c98a4b"/><circle cx="174" cy="437" r="12" fill="#c98a4b"/><ellipse cx="166" cy="428" rx="6" ry="11" fill="#8a5a3b"/><circle cx="178" cy="435" r="2.2" fill="#24304d"/><ellipse cx="185" cy="442" rx="7" ry="5" fill="#e8cfa8"/><path d="M127 442q-16-8-12-22" stroke="#c98a4b" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="136" y="458" width="7" height="14" fill="#a9744f"/><rect x="162" y="458" width="7" height="14" fill="#a9744f"/></g>`;
  s+=R(452,428,38,38,"#c98a4b",3)+L(452,428,490,466,"#8a5a3b",3)+R(494,440,30,26,"#e0a458",3);
  s+=cat(v?96:520,392,"#5a5a72");
@@ -261,12 +261,12 @@ function winter(v){let s=`<defs><linearGradient id="wn${v}" x1="0" y1="0" x2="0"
  s+=`<g><ellipse cx="238" cy="442" rx="25" ry="14" fill="#e76f51"/><circle cx="262" cy="431" r="12" fill="#e76f51"/><polygon points="254,423 257,409 264,421" fill="#e76f51"/><ellipse cx="269" cy="437" rx="7" ry="5" fill="#fff3e2"/><circle cx="264" cy="429" r="2" fill="#24304d"/><path d="M216 436q-24-2-28-22q19-3 31 11z" fill="#e76f51"/></g>`;
  const lant=(x,y)=>R(x-3,y-34,6,34,"#33415c")+R(x-11,y-58,22,26,"#ffe066",5)+P(`${x-14},${y-58} ${x},${y-72} ${x+14},${y-58}`,"#33415c");
  s+=lant(168,448)+lant(420,452);
- const flakes=v?14:20;for(let i=0;i<flakes;i++)s+=C((i*97)%600,24+(i*61)%300,3.2,"rgba(255,255,255,.95)");
+ const flakes=20;for(let i=0;i<flakes;i++)s+=C((i*97)%600,24+(i*61)%300,3.2,"rgba(255,255,255,.95)");
  return s}
 const LEVELS=[
  {name:"⚓ Harbor Morning",paint:harbor,diffs:[
   [512,64,46,"The sun shrank and turned orange"],[424,94,42,"A cloud vanished"],[88,55,32,"The lighthouse flag is gone"],
-  [88,196,40,"Lighthouse stripes changed color"],[202,356,44,"The sail turned yellow"],[173,244,34,"A window lit up"],
+  [88,229,44,"Lighthouse stripes changed color"],[202,356,44,"The sail turned yellow"],[173,244,34,"A window lit up"],
   [550,360,32,"An extra buoy appeared"],[504,430,40,"A crate changed color"],[558,240,40,"The tree turned autumn-red"],
   [148,142,30,"An extra bird flew in"],[474,226,40,"The windmill lost a blade"],[414,414,48,"The right boat turned around and changed color"],[102,438,44,"The cat moved along the dock",76,128]]},
  {name:"🥐 Cozy Bakery",paint:bakery,diffs:[
@@ -277,14 +277,14 @@ const LEVELS=[
   [508,70,44,"The moon changed phase"],[348,76,28,"A star went out"],[252,304,36,"A window went dark"],
   [428,168,36,"A smoke puff vanished"],[300,324,32,"A red bulb joined the lights"],[518,286,42,"The tree turned purple"],
   [404,454,30,"A blue flower is missing"],[250,160,36,"The fireflies flew away"],[300,332,32,"A wreath appeared on the door"],
-  [84,255,30,"The owl winked"],[300,440,34,"A stepping stone vanished"]]},
+  [84,255,30,"The owl winked"],[300,404,34,"A stepping stone vanished"]]},
  {name:"🧺 Harvest Market",paint:market,diffs:[
-  [464,282,52,"The stall awning changed color"],[342,338,34,"A pumpkin is missing"],[300,300,44,"The pumpkin price changed"],
-  [282,152,36,"A balloon floated away"],[512,214,34,"A window lit up"],[436,76,30,"A bird flipped direction"],
+  [450,279,64,"The stall awning changed color"],[342,338,34,"A pumpkin is missing"],[300,300,44,"The pumpkin price changed"],
+  [282,152,36,"A balloon floated away"],[485,217,34,"A window lit up"],[436,76,30,"A bird flew away"],
   [308,392,60,"The cat moved across the market",520,96],[206,150,34,"A balloon changed places",206,206]]},
  {name:"❄️ Winter Cabin",paint:winter,diffs:[
   [348,314,36,"A window went dark"],[414,178,34,"An extra smoke puff appeared"],[112,350,40,"The scarf changed color"],
-  [125,336,30,"The carrot nose flipped"],[112,396,28,"A button vanished"],[451,414,58,"The penguin waddled over",516,386],
+  [112,336,30,"The carrot nose flipped"],[112,396,28,"A button vanished"],[451,414,58,"The penguin waddled over",516,386],
   [291,336,30,"The door wreath vanished"],[112,300,30,"The hat band changed color"]]}];
 // fix market balloon diff: it is the missing teal balloon (already listed) — drop duplicate entry
 LEVELS[3].diffs.pop();
@@ -317,7 +317,9 @@ function floatText(p,x,y,txt){const el=document.createElement("div");el.classNam
  p.appendChild(el);setTimeout(()=>el.remove(),1000)}
 function click(e,p,svg){if(!playing)return;const b=svg.getBoundingClientRect();
  const x=(e.clientX-b.left)/b.width*600,y=(e.clientY-b.top)/b.height*480;
- const i=LEVELS[lvl].diffs.findIndex((d,j)=>!found.has(j)&&centers(d).some(c=>Math.hypot(x-c[0],y-c[1])<=d[2]+16));
+ let i=-1,best=1e9;LEVELS[lvl].diffs.forEach((d,j)=>{if(found.has(j))return;
+  const dist=Math.min(...centers(d).map(c=>Math.hypot(x-c[0],y-c[1])));
+  if(dist<=d[2]+16&&dist<best){best=dist;i=j}});
  if(i>=0){found.add(i);const now=Date.now();
   streak=(now-lastFind<4500&&lastFind)?streak+1:0;lastFind=now;
   const gain=100+Math.min(streak,4)*50;score+=gain;
