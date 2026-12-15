@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twin Tales — Spot the Difference</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;color:#fff;min-height:100vh;padding:16px 18px 22px;background:radial-gradient(900px 500px at 15% -10%,#3a6ea5 0,transparent 60%),radial-gradient(800px 480px at 90% 0,#7b4b94 0,transparent 55%),linear-gradient(160deg,#16233f,#22365e 55%,#2c4a7c)}
+.wrap{max-width:1280px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:42px;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.25)}h1 span{color:#ffd166}
+.sub{opacity:.88;margin-top:2px;font-size:16px}
+.hud{display:flex;gap:9px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 15px;font-weight:700;font-size:16px;backdrop-filter:blur(4px);box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.pill b{color:#ffd166}.pill.combo b{color:#ff9f6e}
+.levels{display:flex;gap:9px;margin:14px 0 12px;flex-wrap:wrap}
+.levels button,.act{border:0;cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;background:rgba(255,255,255,.15);color:#fff;transition:.15s;box-shadow:0 5px 14px rgba(0,0,0,.2)}
+.levels button small{color:#ffd166;margin-left:5px}
+.levels button.on{background:linear-gradient(180deg,#ffe29a,#ffd166);color:#24304d}
+.levels button:hover,.act:hover{transform:translateY(-1px)}
+.act{background:linear-gradient(180deg,#ff8f7d,#ff6b5e)}.act.alt{background:linear-gradient(180deg,#3fd8c7,#22b3a3)}
+.progress{height:12px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;margin:0 0 12px;border:1px solid rgba(255,255,255,.25)}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ec4b6,#ffd166,#ff7b6b);border-radius:999px;transition:width .45s ease}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel{position:relative;background:linear-gradient(180deg,#fff,#eef4fb);border-radius:22px;padding:10px;box-shadow:0 20px 44px rgba(0,0,0,.38)}
+.panel svg{display:block;width:100%;height:auto;border-radius:15px;cursor:crosshair}
+.tag{position:absolute;top:20px;left:20px;background:#24304d;color:#fff;font-weight:900;border-radius:999px;padding:4px 14px;font-size:15px;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.ring{position:absolute;aspect-ratio:1;border:4px solid #ff3860;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:4;animation:pop .38s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 0 3px #fff inset,0 0 18px rgba(255,56,96,.55)}
+@keyframes pop{0%{scale:.25;opacity:0}70%{scale:1.18}100%{scale:1;opacity:1}}
+.hintring{position:absolute;aspect-ratio:1;border:4px dashed #ffb703;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:4;animation:pulse .5s ease infinite alternate}
+@keyframes pulse{from{scale:.85;opacity:.6}to{scale:1.1;opacity:1}}
+.float{position:absolute;z-index:5;pointer-events:none;font-weight:900;font-size:21px;color:#0a8f7d;text-shadow:0 2px 0 #fff;transform:translate(-50%,-50%);animation:rise 1s ease forwards}
+@keyframes rise{to{transform:translate(-50%,-190%);opacity:0}}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:14px;flex-wrap:wrap}
+.dots{display:flex;gap:7px}.dot{width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);transition:.25s}
+.dot.f{background:#2ec4b6;border-color:#fff;transform:scale(1.12)}
+.msg{font-size:18px;font-weight:700;min-height:25px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px;opacity:.9}
+.foot .fcard{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:9px 14px}
+.modal{position:fixed;inset:0;background:rgba(10,16,32,.68);display:none;place-items:center;z-index:9}
+.modal.show{display:grid}
+.card{background:#fff;color:#24304d;border-radius:26px;padding:36px 46px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+.card h2{font-size:34px}.stars{font-size:46px;color:#ffb703;letter-spacing:7px;margin:8px}
+.card p{font-size:18px;margin:6px 0 18px;line-height:1.45}
+.confetti{position:fixed;top:-14px;z-index:10;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg);opacity:.9}}
+@media(max-width:820px){.panels{grid-template-columns:1fr}h1{font-size:30px}}
+</style></head><body><div class="wrap">
+<header><div><h1>Twin <span>Tales</span></h1><div class="sub">Five storybook scenes · 47 differences · streaks, stars &amp; a clean-card bonus</div></div>
+<div class="hud"><div class="pill">🔍 Found <b id="found">0/10</b></div><div class="pill">⭐ Score <b id="score">0</b></div><div class="pill combo">🔥 Streak <b id="streak">×1</b></div><div class="pill">⏱ <b id="time">0:00</b></div><div class="pill">❌ Misses <b id="miss">0</b></div></div></header>
+<div class="levels" id="levels"></div>
+<div class="progress"><i id="prog"></i></div>
+<div class="panels"><div class="panel" id="pa"><div class="tag">A</div></div><div class="panel" id="pb"><div class="tag">B</div></div></div>
+<div class="bar"><div class="dots" id="dots"></div><div class="msg" id="msg">Click a difference in either picture.</div>
+<div><button class="act alt" id="hint">💡 Hint (−30)</button> <button class="act" id="restart">↺ Restart</button></div></div>
+<div class="foot"><div class="fcard">⚡ Find two in a row fast for streak bonus points</div><div class="fcard">🏅 No misses + no hints = +300 clean-card bonus</div><div class="fcard">⌨️ H = hint · R = restart</div></div>
+</div>
+<div class="modal" id="modal"><div class="card"><h2 id="mtitle">Level complete!</h2><div class="stars" id="mstars">★★★</div><p id="mtext"></p>
+<button class="act" id="next">Next level ▶</button></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const R=(x,y,w,h,f,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}"/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}"/>`;
+const P=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`;
+const T=(x,y,s,f,txt,w=700)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${f}" text-anchor="middle" font-family="inherit">${txt}</text>`;
+const L=(x1,y1,x2,y2,c,w=3)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+function cloud(x,y,s,f="#fff"){return `<g fill="${f}" opacity=".95"><ellipse cx="${x}" cy="${y}" rx="${34*s}" ry="${17*s}"/><ellipse cx="${x-24*s}" cy="${y+5*s}" rx="${24*s}" ry="${13*s}"/><ellipse cx="${x+25*s}" cy="${y+5*s}" rx="${25*s}" ry="${14*s}"/></g>`}
+function bird(x,y,flip=1){return `<path d="M${x-11*flip} ${y} Q${x-4*flip} ${y-8} ${x} ${y} Q${x+4*flip} ${y-8} ${x+11*flip} ${y}" stroke="#335" stroke-width="2.6" fill="none" stroke-linecap="round"/>`}
+function tree(x,y,s,leaf="#3d9970",fruit){let g=R(x-5*s,y,10*s,36*s,"#8a5a3b",4*s)+C(x,y-18*s,31*s,leaf)+C(x-25*s,y+2*s,22*s,leaf)+C(x+25*s,y+2*s,22*s,leaf)+C(x-10*s,y-30*s,7*s,"rgba(255,255,255,.25)");
+ if(fruit)[[-16,-8],[8,-26],[20,2],[-2,-2]].forEach(p=>g+=C(x+p[0]*s,y+p[1]*s,4.4*s,fruit));return g}
+function house(x,y,w,h,wall,roof,lit){let s=R(x,y,w,h,wall,4)+P(`${x-9},${y} ${x+w/2},${y-40} ${x+w+9},${y}`,roof);
+ s+=R(x+w/2-11,y+h-42,22,42,"#6b4226",8)+C(x+w/2+6,y+h-21,2.6,"#ffd166");
+ s+=R(x+11,y+15,23,23,lit?"#ffe066":"#bfe3ff",3)+R(x+w-34,y+15,23,23,"#bfe3ff",3);
+ s+=`<path d="M${x+22} ${y+15}v23M${x+11} ${y+26}h23M${x+w-23} ${y+15}v23M${x+w-34} ${y+26}h23" stroke="#fff" stroke-width="2.4"/>`;
+ s+=R(x+8,y+h-12,26,10,"#c96f4a",3)+C(x+13,y+h-15,5,"#ff8fab")+C(x+23,y+h-17,5,"#ffd166")+C(x+31,y+h-15,5,"#ff8fab");return s}
+function cat(x,y,c,flip=1){return `<g transform="translate(${x} ${y}) scale(${flip} 1)"><ellipse cx="0" cy="0" rx="21" ry="12" fill="${c}"/><circle cx="18" cy="-10" r="10" fill="${c}"/><polygon points="11,-17 14,-28 19,-18" fill="${c}"/><polygon points="20,-18 26,-27 27,-16" fill="${c}"/><circle cx="21" cy="-11" r="1.9" fill="#ffd166"/><path d="M-19 -3 q-16-4 -14-21" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`}
+function bunting(x1,y1,x2,y2,n){let s=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${Math.max(y1,y2)+34} ${x2} ${y2}" stroke="rgba(60,50,40,.55)" stroke-width="2.2" fill="none"/>`;
+ const cols=["#ff7b6b","#ffd166","#2ec4b6","#7bdff2","#ff8fab"];
+ for(let i=0;i<n;i++){const t=(i+.5)/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t+Math.sin(t*Math.PI)*26;
+  s+=P(`${x-9},${y} ${x+9},${y} ${x},${y+17}`,cols[i%5])}return s}
+function harbor(v){let s=`<defs><linearGradient id="sky${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8ff"/><stop offset="1" stop-color="#e3f5ff"/></linearGradient>
+<linearGradient id="sea${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#31a8d8"/><stop offset="1" stop-color="#14648f"/></linearGradient></defs>`;
+ s+=R(0,0,600,302,`url(#sky${v})`);
+ // sun with rays (resized+recolored diff)
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,r1=v?36:44;s+=L(512+Math.cos(a)*r1,64+Math.sin(a)*r1,512+Math.cos(a)*(r1+13),64+Math.sin(a)*(r1+13),"#ffb703",5)}
+ s+=C(512,64,v?29:37,v?"#ff9f43":"#ffd93b")+C(500,54,6,"rgba(255,255,255,.65)");
+ s+=cloud(112,60,1)+cloud(302,42,.72)+(v?"":cloud(424,94,.58))+cloud(210,118,.5);
+ s+=bird(192,108)+bird(238,86)+bird(330,128,v?-1:1)+(v?bird(148,142):"");
+ // distant hills + windmill (blade count diff)
+ s+=P("0,302 90,238 210,302","#9fd3a8")+P("380,302 500,232 600,302","#8bc79b");
+ s+=P("452,302 466,238 482,238 496,302","#f4ead2")+P("448,238 474,214 500,238","#b5654d");
+ const blades=v?3:4;for(let i=0;i<blades;i++){const a=i*2*Math.PI/blades+.5;s+=L(474,226,474+Math.cos(a)*34,226+Math.sin(a)*34,"#fff",7)}
+ s+=C(474,226,6,"#8a5a3b");
+ // lighthouse
+ s+=P("50,302 68,126 108,126 126,302","#f7f9fb")+P("58,240 118,240 123,284 53,284",v?"#2ec4b6":"#e63946")+P("64,176 112,176 116,214 60,214",v?"#2ec4b6":"#e63946");
+ s+=R(62,102,52,27,"#33415c",4)+C(88,115,9,"#ffe066")+P("56,102 88,74 120,102","#e63946")+R(79,262,18,40,"#33415c",8);
+ s+=C(88,232,7,"#bfe3ff")+C(88,196,7,"#bfe3ff");
+ if(!v)s+=P("88,74 88,46 118,55 88,64","#ff7b6b");
+ s+=house(148,220,94,76,"#fff3d6","#e76f51",v)+house(260,230,86,66,"#ffe5ec","#9b5de5",false)+house(356,224,80,72,"#e0fbfc","#f15bb5",false);
+ s+=bunting(140,206,448,200,11);
+ s+=tree(452,262,.8,"#3d9970","#ff8fab")+tree(558,264,.68,v?"#e76f51":"#3d9970");
+ s+=R(0,292,600,28,"#ecd9a4");
+ for(let i=0;i<14;i++)s+=C(24+i*42,306,3,"#d9bd7a");
+ // sea, waves, sparkles, fish (count diff)
+ s+=R(0,320,600,128,`url(#sea${v})`);
+ for(let i=0;i<10;i++)s+=`<path d="M${14+i*62} ${348+(i%3)*32} q13-8 26 0 q13 8 26 0" stroke="rgba(255,255,255,.55)" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+ const fish=(x,y,c)=>E(x,y,13,6,c)+P(`${x-12},${y} ${x-21},${y-7} ${x-21},${y+7}`,c)+C(x+6,y-1,1.8,"#123");
+ s+=fish(96,382,"#ffd166")+fish(300,428,"#ff8fab")+(v?"":fish(492,398,"#7bdff2"));
+ const boat=(x,y,sail,hull,flip=1)=>`<g transform="translate(${x} ${y}) scale(${flip} 1)">`+P(`-44,0 44,0 30,25 -30,25`,hull)+R(-3,-66,6,66,"#6b4226")+P(`6,-64 6,-6 40,-6`,sail)+P(`-6,-57 -6,-6 -36,-6`,"#ffffff")+C(0,10,5,"#fff")+C(-20,10,5,"#ffd166")+C(20,10,5,"#ff8fab")+"</g>";
+ s+=boat(196,388,v?"#ffd166":"#ffffff","#8a5a3b")+boat(414,420,"#ffffff",v?"#e63946":"#33526e",v?-1:1);
+ s+=C(316,402,13,"#ff7b6b")+C(316,402,7,"#fff")+L(316,389,316,378,"#8a5a3b",3);
+ if(v)s+=C(550,360,11,"#ffd166")+P("550,339 562,360 538,360","#e76f51");
+ // dock, crates, barrels, cat (moved diff), gull
+ s+=R(0,448,600,32,"#a9744f");for(let i=0;i<12;i++)s+=R(8+i*50,448,4,32,"#8a5a3b");
+ s+=R(484,410,40,40,v?"#2ec4b6":"#c98a4b",3)+L(484,410,524,450,"#8a5a3b",3)+L(524,410,484,450,"#8a5a3b",3)+R(526,426,30,24,"#c98a4b",3);
+ s+=E(448,432,15,19,"#8a5a3b")+R(433,424,30,5,"#6b4226")+R(433,440,30,5,"#6b4226");
+ s+=cat(v?128:76,438,"#3a3a4a");
+ s+=E(238,440,13,9,"#fff")+C(250,433,7,"#fff")+P("256,433 267,436 256,439","#ffb703")+C(252,432,1.7,"#24304d")+L(236,448,236,456,"#ffb703",2.4)+L(243,448,243,456,"#ffb703",2.4);
+ return s}
+function bakery(v){let s=R(0,0,600,480,"#fdeeda");
+ for(let i=0;i<6;i++)for(let j=0;j<4;j++)s+=C(40+i*104,40+j*104,4,"rgba(217,160,102,.35)");
+ s+=R(0,372,600,108,"#d9a066");for(let i=0;i<8;i++)s+=R(i*76,372,3,108,"#c18a4e");
+ s+=R(0,372,600,10,"#b97a35");
+ // window with curtains, sun, bird, sill flowers (count diff)
+ s+=R(34,34,154,154,"#bfe3ff",10)+C(148,74,19,"#ffd93b")+cloud(82,138,.52)+(v?bird(118,88):"");
+ s+=`<rect x="34" y="34" width="154" height="154" rx="10" fill="none" stroke="#8a5a3b" stroke-width="9"/><path d="M111 34v154M34 111h154" stroke="#8a5a3b" stroke-width="6"/>`;
+ s+=P("34,34 74,34 60,120 34,140","rgba(255,143,171,.85)")+P("188,34 148,34 162,120 188,140","rgba(255,143,171,.85)");
+ s+=R(44,190,134,16,"#c96f4a",5);
+ const sill=v?3:4;for(let i=0;i<sill;i++)s+=C(66+i*34,184,8,["#ff8fab","#ffd166","#c77dff","#ff7b6b"][i])+C(66+i*34,184,3,"#fff3b0");
+ // awning, sign, bunting, lanterns
+ for(let i=0;i<7;i++)s+=P(`${236+i*50},62 ${286+i*50},62 ${278+i*50},102 ${244+i*50},102`,i%2?"#fff":"#e63946");
+ s+=R(298,112,244,46,"#8a5a3b",12)+T(420,143,27,"#fff7e6",v?"BAKERY ★":"BAKERY")+C(314,135,5,"#ffd166")+C(526,135,5,"#ffd166");
+ s+=bunting(226,168,586,160,10);
+ // shelves dense
+ const item=(it,x,y)=>{let g="";
+   if(it==="loaf")g=E(x,y-14,25,15,"#e0a458")+`<path d="M${x-12} ${y-22}l7 7M${x} ${y-25}l7 7M${x+12} ${y-22}l7 7" stroke="#b97a35" stroke-width="3" fill="none"/>`;
+   if(it==="cro")g=`<path d="M${x-23} ${y-4} q23-31 46 0 q-11 8-23 2 q-12 6-23-2" fill="#d98e3f"/><path d="M${x-10} ${y-16}q10-7 20 0" stroke="#b97a35" stroke-width="3" fill="none"/>`;
+   if(it==="cake")g=R(x-21,y-30,42,30,"#fff",4)+R(x-21,y-30,42,11,v?"#7bdff2":"#ff8fab",4)+C(x,y-37,6,"#e63946")+C(x-12,y-14,3,"#ffd166")+C(x+12,y-14,3,"#7bdff2");
+   if(it==="jar")g=R(x-13,y-38,26,38,"#cfe8d8",6)+R(x-14,y-45,28,9,"#e63946",3)+C(x,y-21,7,"#ffb703")+C(x-6,y-12,4,"#ff8fab");
+   if(it==="cup")g=R(x-15,y-24,30,24,"#ff8fab",3)+E(x,y-27,16,8,"#fff")+C(x,y-36,5,"#e63946");
+   if(it==="pretzel")g=`<circle cx="${x}" cy="${y-17}" r="15" fill="none" stroke="#c97b35" stroke-width="8"/><path d="M${x-11} ${y-27}L${x+11} ${y-7}M${x+11} ${y-27}L${x-11} ${y-7}" stroke="#c97b35" stroke-width="6"/>`;
+   return g};
+ const shelf=(y,items)=>{let g=R(238,y,334,12,"#a9744f",5)+R(252,y+12,10,16,"#8a5a3b")+R(548,y+12,10,16,"#8a5a3b");
+   items.forEach((it,i)=>g+=item(it,264+i*60,y));return g};
+ s+=shelf(232,["loaf","cro","cake","jar","cup"]);
+ s+=shelf(322,v?["cro","jar","loaf","pretzel"]:["cro","jar","loaf","pretzel","cro"]);
+ // clock, counter, menu, plant, cat (flipped diff), rug
+ s+=`<circle cx="96" cy="262" r="27" fill="#fff" stroke="#33415c" stroke-width="5"/>`;
+ for(let i=0;i<4;i++){const a=i*Math.PI/2;s+=C(96+Math.cos(a)*19,262+Math.sin(a)*19,2.6,"#33415c")}
+ s+=L(96,262,96,245,"#33415c",4)+L(96,262,v?110:104,v?262:271,"#e63946",4)+C(96,262,3.4,"#33415c");
+ s+=R(52,322,190,88,"#fff7e6",10)+R(52,322,190,21,"#e63946",9)+T(147,372,20,"#8a5a3b","FRESH DAILY")+T(147,396,15,"#b08968","baked at sunrise");
+ s+=item("cup",84,322)+item("loaf",210,322);
+ s+=E(330,448,120,20,"rgba(230,57,70,.35)")+E(330,448,84,13,"rgba(255,209,102,.5)");
+ s+=P("196,408 234,408 226,452 204,452","#c96f4a")+C(215,386,21,"#3d9970")+C(196,400,15,"#57b87e")+C(234,400,15,"#57b87e");
+ if(!v)s+=C(215,378,6,"#ff8fab")+C(200,392,5,"#ff8fab")+C(230,392,5,"#ff8fab");
+ s+=R(402,354,92,62,"#33415c",8)+T(448,380,17,"#fff","MENU")+T(448,404,16,"#ffd166",v?"$3":"$2");
+ s+=cat(520,430,"#f4a259",v?-1:1);
+ s+=E(356,420,17,21,"#8a5a3b")+R(339,411,34,5,"#6b4226")+R(339,429,34,5,"#6b4226");
+ return s}
+function garden(v){let s=`<defs><linearGradient id="ng${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a3a"/><stop offset="1" stop-color="#2e3f6e"/></linearGradient></defs>`;
+ s+=R(0,0,600,480,`url(#ng${v})`);
+ const star=(x,y,r)=>P(`${x},${y-r} ${x+r*.28},${y-r*.28} ${x+r},${y} ${x+r*.28},${y+r*.28} ${x},${y+r} ${x-r*.28},${y+r*.28} ${x-r},${y} ${x-r*.28},${y-r*.28}`,"#ffe9a3");
+ [[52,46],[140,84],[238,38],[348,76],[446,34],[544,116],[84,152],[520,54],[300,120],[180,150]].forEach((p,i)=>{if(v&&i===3)return;s+=star(p[0],p[1],i%3?7:10)});
+ for(let i=0;i<26;i++)s+=C((i*83)%600,20+(i*47)%170,1.8,"rgba(255,255,255,.75)");
+ s+=C(502,76,37,"#f7ead1")+C(v?525:518,63,v?31:33,"#1a2450")+C(488,88,6,"#e4d3ae")+C(496,58,4,"#e4d3ae");
+ s+=P("0,480 0,332 160,290 340,328 600,286 600,480","#1d4a37")+P("0,480 0,394 220,356 440,390 600,360 600,480","#276749");
+ for(let i=0;i<30;i++)s+=L((i*67)%600,430+(i*29)%44,(i*67)%600+4,418+(i*29)%44,"#3d9970",2.4);
+ s+=tree(84,320,1.3,"#2f7d5b")+tree(518,308,1.08,v?"#7d3c98":"#2f7d5b","#ffd166");
+ s+=tree(150,348,.72,"#276749")+tree(452,352,.66,"#2f7d5b");
+ // cottage with porch, wreath (added diff), chimney smoke
+ s+=R(214,260,172,122,"#f2e3c9",6)+P("196,260 300,192 404,260","#8e44ad");
+ for(let i=0;i<5;i++)s+=L(224+i*36,244-i*2,240+i*36,228-i*2,"rgba(255,255,255,.28)",4);
+ s+=R(281,314,38,68,"#6b4226",15)+C(311,350,3.2,"#ffd166");
+ if(v)s+=`<circle cx="300" cy="332" r="11" fill="none" stroke="#2f7d5b" stroke-width="6"/>`+C(292,324,3.4,"#e63946")+C(308,324,3.4,"#e63946")+C(300,342,3.4,"#ffd166");
+ s+=R(234,286,36,36,v?"#33415c":"#ffe066",4)+R(331,286,36,36,"#ffe066",4)+`<path d="M252 286v36M234 304h36M349 286v36M331 304h36" stroke="#fff" stroke-width="2.6"/>`;
+ s+=R(228,326,48,12,"#c96f4a",4)+C(238,322,6,"#ff8fab")+C(252,320,6,"#ffd166")+C(266,322,6,"#ff8fab");
+ s+=R(352,210,25,46,"#9a8c98")+R(348,204,33,10,"#7d6f7d",3)+cloud(394,192,.5,"rgba(255,255,255,.78)")+(v?"":cloud(428,168,.38,"rgba(255,255,255,.6)"));
+ s+=R(206,382,188,12,"#a9744f",5)+R(220,394,10,26,"#8a5a3b")+R(370,394,10,26,"#8a5a3b");
+ // string lights (bulb count/color diff)
+ s+='<path d="M84 266 Q300 332 518 260" stroke="rgba(255,255,255,.5)" stroke-width="2.4" fill="none"/>';
+ for(let i=0;i<10;i++){const x=104+i*46,y=280+Math.sin(i/9*Math.PI)*27-(i>5?(i-5)*8:0);
+   s+=C(x,y,9,"rgba(255,233,163,.28)")+C(x,y,6.4,["#ffd166","#ff8fab","#7bdff2"][i%3])}
+ if(v)s+=C(300,324,8,"#ff3860");
+ // path stones (count diff), flowers, mushrooms, fence
+ s+=P("280,480 320,480 309,394 291,394","#cbb27a");
+ const stones=v?3:4;for(let i=0;i<stones;i++)s+=E(300,462-i*22,17-i*2,7,"#e8d8a8");
+ for(let i=0;i<7;i++)s+=R(18+i*30,398,7,34,"#8a5a3b",3)+P(`${15+i*30},398 ${21+i*30},386 ${28+i*30},398`,"#a9744f");
+ const fl=(x,y,c)=>C(x,y,6.4,c)+C(x,y,2.6,"#fff3b0")+R(x-1.6,y,3.2,17,"#2f7d5b");
+ s+=fl(116,430,"#ff8fab")+fl(166,454,"#ffd166")+fl(452,442,"#c77dff")+fl(500,464,"#ff8fab")+fl(66,458,"#7bdff2")+(v?"":fl(404,460,"#7bdff2"));
+ const mush=(x,y,s2=1)=>R(x-4*s2,y,8*s2,17*s2,"#f2e3c9")+P(`${x-17*s2},${y+2} ${x},${y-17*s2} ${x+17*s2},${y+2}`,"#e63946")+C(x-6*s2,y-6*s2,2.8,"#fff")+C(x+6*s2,y-8*s2,2.4,"#fff");
+ s+=mush(196,448)+mush(550,426)+mush(228,462,.7);
+ // owl (eyes diff), fox, hedgehog, fireflies
+ s+=`<g><ellipse cx="84" cy="262" rx="16" ry="19" fill="#a9744f"/><ellipse cx="84" cy="270" rx="10" ry="11" fill="#e8cfa8"/><circle cx="77" cy="255" r="5.4" fill="#fff"/><circle cx="91" cy="255" r="5.4" fill="#fff"/><circle cx="77" cy="255" r="2.6" fill="#24304d"/><circle cx="91" cy="255" r="2.6" fill="#24304d"/>`+(v?L(72,255,82,255,"#24304d",2.6):"")+P("81,261 87,261 84,267","#ffb703")+"</g>";
+ s+=`<g><ellipse cx="454" cy="394" rx="28" ry="16" fill="#e76f51"/><circle cx="480" cy="381" r="13" fill="#e76f51"/><polygon points="471,372 474,357 481,370" fill="#e76f51"/><polygon points="482,370 491,359 491,374" fill="#e76f51"/><ellipse cx="488" cy="387" rx="8" ry="6" fill="#fff3e2"/><circle cx="483" cy="379" r="2.2" fill="#24304d"/><path d="M430 388 q-27-2-31-25 q21-4 35 13z" fill="#e76f51"/><path d="M399 363 q11-2 17 7 q-9 6-17-7" fill="#fff3e2"/></g>`;
+ s+=E(356,446,20,13,"#8a6a4a")+C(374,442,8,"#e8cfa8")+C(377,440,1.8,"#24304d");
+ for(let i=0;i<7;i++)s+=L(340+i*7,434,336+i*7,424,"#6b4a2e",2.6);
+ if(!v)s+=C(150,118,5,"#ffe066")+C(432,148,4,"#ffe066")+C(250,170,3.6,"#ffe066");
+ return s}
+function market(v){let s=`<defs><linearGradient id="mk${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3b3"/><stop offset="1" stop-color="#fff3d6"/></linearGradient></defs>`;
+ s+=R(0,0,600,480,`url(#mk${v})`);for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=L(540+Math.cos(a)*40,58+Math.sin(a)*40,540+Math.cos(a)*54,58+Math.sin(a)*54,"#ffb703",5)}s+=C(540,58,32,"#ffb703")+cloud(96,58,.8)+cloud(300,40,.6)+cloud(430,110,.55)+cloud(150,132,.5);
+ s+=P("0,300 120,214 250,300","#f2c48d")+P("330,300 470,204 600,300","#eab676");
+ s+=house(36,196,96,86,"#fff3d6","#c96f4a",false)+house(462,190,100,92,"#ffe5ec","#9b5de5",v);
+ s+=tree(176,262,.85,"#57b87e","#e63946")+tree(428,266,.78,"#3d9970");
+ s+=R(0,282,600,198,"#e8d8a8");for(let i=0;i<10;i++)s+=E(40+i*62,452,26,8,"rgba(180,140,80,.35)");
+ // stalls
+ const stall=(x,awning,goods)=>{let g=R(x,300,168,118,"#fff7e6",8)+R(x,300,168,16,"#a9744f",6);
+  for(let i=0;i<6;i++)g+=P(`${x-8+i*31},300 ${x+23+i*31},300 ${x+17+i*31},258 ${x-2+i*31},258`,i%2?"#fff":awning);
+  g+=R(x+8,258,8,160,"#8a5a3b")+R(x+152,258,8,160,"#8a5a3b");
+  goods.forEach((c,i)=>{const gx=x+30+(i%4)*38,gy=352+Math.floor(i/4)*38;
+   g+=E(gx,gy,17,13,"#c98a4b")+C(gx-8,gy-10,8,c)+C(gx+3,gy-13,8,c)+C(gx+11,gy-8,7,c)});return g};
+ s+=stall(52,"#e63946",["#e63946","#ffb703","#ff8fab","#e63946","#ffb703","#ff7b6b","#e63946","#ffd166"]);
+ s+=stall(380,v?"#2ec4b6":"#7b4b94",["#7bdff2","#c77dff","#2ec4b6","#7bdff2","#c77dff","#2ec4b6","#7bdff2","#c77dff"]);
+ // center cart: pumpkins (count), scale, sign price, cat in basket (moved)
+ s+=R(238,352,124,58,"#a9744f",8)+C(262,424,17,"#6b4226")+C(338,424,17,"#6b4226")+C(262,424,6,"#c98a4b")+C(338,424,6,"#c98a4b");
+ const pump=(x,y,r)=>E(x,y,r,r*.82,"#f4842c")+`<path d="M${x} ${y-r*.8}q3-9 10-10" stroke="#2f7d5b" stroke-width="4" fill="none"/>`+L(x-r*.45,y-r*.6,x-r*.45,y+r*.6,"#d96c1e",3)+L(x+r*.45,y-r*.6,x+r*.45,y+r*.6,"#d96c1e",3);
+ s+=pump(268,338,21)+pump(308,330,24)+(v?"":pump(342,340,18));
+ s+=R(252,272,96,42,"#33415c",9)+T(300,292,17,"#fff","PUMPKINS")+T(300,310,16,"#ffd166",v?"2 for $5":"2 for $4");
+ s+=L(300,314,300,352,"#8a5a3b",5);
+ s+=bunting(30,238,570,226,13);
+ // balloons (one missing), birds, dog, crates, flowers
+ const bal=(x,y,c)=>E(x,y,17,21,c)+P(`${x-4},${y+21} ${x+4},${y+21} ${x},${y+28}`,c)+`<path d="M${x} ${y+28}q6 22-2 40" stroke="#8a5a3b" stroke-width="2" fill="none"/>`;
+ s+=bal(206,150,"#e63946")+bal(244,128,"#ffd166")+(v?"":bal(282,152,"#2ec4b6"));
+ s+=bird(392,96)+bird(436,76,v?-1:1);
+ s+=`<g><ellipse cx="150" cy="448" rx="25" ry="14" fill="#c98a4b"/><circle cx="174" cy="437" r="12" fill="#c98a4b"/><ellipse cx="166" cy="428" rx="6" ry="11" fill="#8a5a3b"/><circle cx="178" cy="435" r="2.2" fill="#24304d"/><ellipse cx="185" cy="442" rx="7" ry="5" fill="#e8cfa8"/><path d="M127 442q-16-8-12-22" stroke="#c98a4b" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="136" y="458" width="7" height="14" fill="#a9744f"/><rect x="162" y="458" width="7" height="14" fill="#a9744f"/></g>`;
+ s+=R(452,428,38,38,"#c98a4b",3)+L(452,428,490,466,"#8a5a3b",3)+R(494,440,30,26,"#e0a458",3);
+ s+=cat(v?96:520,392,"#5a5a72");
+ const fl=(x,y,c)=>C(x,y,6,c)+C(x,y,2.4,"#fff3b0")+R(x-1.5,y,3,15,"#2f7d5b");
+ s+=fl(226,462,"#ff8fab")+fl(382,466,"#c77dff")+fl(34,466,"#ffd166");
+ return s}
+function winter(v){let s=`<defs><linearGradient id="wn${v}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d8f0"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient></defs>`;
+ s+=R(0,0,600,480,`url(#wn${v})`)+`<path d="M0 120 Q180 40 340 96 T600 70 L600 0 L0 0Z" fill="rgba(126,231,196,.35)"/><path d="M0 150 Q220 70 420 122 T600 104 L600 30 L0 44Z" fill="rgba(199,125,255,.22)"/>`+C(72,62,30,"#ffd93b")+cloud(220,54,.8)+cloud(430,76,.65);
+ s+=P("0,320 140,208 300,320","#dceefb")+P("240,320 420,188 600,320","#cfe6f7");
+ const pine=(x,y,sc,decor)=>{let g=R(x-5*sc,y,10*sc,26*sc,"#6b4226");
+  [0,1,2].forEach(i=>g+=P(`${x-(44-i*11)*sc},${y+6*sc-i*30*sc} ${x},${y-52*sc-i*30*sc} ${x+(44-i*11)*sc},${y+6*sc-i*30*sc}`,"#2f7d5b"));
+  g+=P(`${x-16*sc},${y-96*sc} ${x},${y-122*sc} ${x+16*sc},${y-96*sc}`,"#fff");
+  if(decor)[[-18,-30],[14,-48],[-8,-72],[18,-14],[0,-92]].forEach((p,i)=>g+=C(x+p[0]*sc,y+p[1]*sc,4.6*sc,["#e63946","#ffd166","#7bdff2","#ff8fab","#ffd166"][i]));
+  return g};
+ s+=pine(84,330,1.15,false)+pine(528,336,1.25,true)+pine(452,356,.8,false);
+ s+=R(0,318,600,162,"#f4faff");for(let i=0;i<12;i++)s+=E(30+i*52,430+(i%3)*18,30,7,"rgba(168,216,240,.5)");
+ // cabin, smoke, wreath, window light
+ s+=R(196,272,190,112,"#a9744f",6);
+ for(let i=0;i<5;i++)s+=R(196,292+i*20,190,4,"#8a5a3b");
+ s+=P("180,272 291,200 402,272","#8e3b46")+P("180,272 291,200 402,272","rgba(255,255,255,.0)")+`<path d="M196 258L291 200L386 258" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+ s+=R(272,318,38,66,"#6b4226",14)+C(302,352,3.2,"#ffd166");
+ s+=v?"":`<circle cx="291" cy="336" r="11" fill="none" stroke="#2f7d5b" stroke-width="6"/>`+C(283,328,3.4,"#e63946")+C(299,328,3.4,"#e63946");
+ s+=R(218,296,36,36,"#ffe066",4)+R(330,296,36,36,v?"#33415c":"#ffe066",4)+`<path d="M236 296v36M218 314h36M348 296v36M330 314h36" stroke="#fff" stroke-width="2.6"/>`;
+ s+=R(344,222,24,42,"#9a8c98")+cloud(382,202,.48,"rgba(255,255,255,.85)")+(v?cloud(414,178,.36,"rgba(255,255,255,.7)"):"");
+ s+=bunting(196,282,386,282,8);
+ // snowman: scarf color, carrot flipped, buttons count, hat
+ s+=C(112,420,34,"#fff")+C(112,368,25,"#fff")+C(112,330,18,"#fff");
+ s+=R(88,344,48,13,v?"#2ec4b6":"#e63946",6)+R(124,352,13,30,v?"#2ec4b6":"#e63946",5);
+ s+=C(105,326,2.8,"#24304d")+C(119,326,2.8,"#24304d");
+ s+=v?P("112,332 88,337 112,340","#f4842c"):P("112,332 138,337 112,340","#f4842c");
+ const btns=v?2:3;for(let i=0;i<btns;i++)s+=C(112,362+i*17,3.6,"#24304d");
+ s+=R(92,302,40,9,"#33415c",4)+R(99,276,26,28,"#33415c",4)+R(99,296,26,7,v?"#ffd166":"#e63946");
+ s+=L(84,362,52,336,"#6b4226",5)+L(140,362,172,340,"#6b4226",5);
+ // sled, penguin (moved), fox, lanterns, snowflakes count
+ s+=`<g transform="translate(452 438)"><rect x="-52" y="-8" width="104" height="10" rx="5" fill="#e63946"/><rect x="-40" y="-24" width="9" height="18" fill="#8a5a3b"/><rect x="30" y="-24" width="9" height="18" fill="#8a5a3b"/><path d="M-58 16q58 12 118 0" stroke="#8a5a3b" stroke-width="5" fill="none"/></g>`;
+ const peng=(x,y)=>E(x,y,19,25,"#33415c")+E(x,y+6,12,17,"#fff")+C(x-6,y-16,2.6,"#fff")+C(x+6,y-16,2.6,"#fff")+P(`${x-5},${y-11} ${x+5},${y-11} ${x},${y-5}`,"#ffb703")+E(x-9,y+25,8,4,"#ffb703")+E(x+9,y+25,8,4,"#ffb703");
+ s+=peng(v?386:516,414);
+ s+=`<g><ellipse cx="238" cy="442" rx="25" ry="14" fill="#e76f51"/><circle cx="262" cy="431" r="12" fill="#e76f51"/><polygon points="254,423 257,409 264,421" fill="#e76f51"/><ellipse cx="269" cy="437" rx="7" ry="5" fill="#fff3e2"/><circle cx="264" cy="429" r="2" fill="#24304d"/><path d="M216 436q-24-2-28-22q19-3 31 11z" fill="#e76f51"/></g>`;
+ const lant=(x,y)=>R(x-3,y-34,6,34,"#33415c")+R(x-11,y-58,22,26,"#ffe066",5)+P(`${x-14},${y-58} ${x},${y-72} ${x+14},${y-58}`,"#33415c");
+ s+=lant(168,448)+lant(420,452);
+ const flakes=v?14:20;for(let i=0;i<flakes;i++)s+=C((i*97)%600,24+(i*61)%300,3.2,"rgba(255,255,255,.95)");
+ return s}
+const LEVELS=[
+ {name:"⚓ Harbor Morning",paint:harbor,diffs:[
+  [512,64,46,"The sun shrank and turned orange"],[424,94,42,"A cloud vanished"],[88,55,32,"The lighthouse flag is gone"],
+  [88,196,40,"Lighthouse stripes changed color"],[202,356,44,"The sail turned yellow"],[173,244,34,"A window lit up"],
+  [550,360,32,"An extra buoy appeared"],[504,430,40,"A crate changed color"],[558,240,40,"The tree turned autumn-red"],
+  [148,142,30,"An extra bird flew in"],[474,226,40,"The windmill lost a blade"],[102,438,44,"The cat moved along the dock",76,128]]},
+ {name:"🥐 Cozy Bakery",paint:bakery,diffs:[
+  [118,88,32,"A bird appeared in the window"],[420,135,52,"The sign gained a star"],[384,202,36,"The cake icing changed color"],
+  [504,300,36,"A croissant is missing"],[96,262,34,"The clock shows a new time"],[215,390,36,"The plant lost its flowers"],
+  [448,394,38,"The menu price went up"],[168,184,34,"A sill flower vanished"],[520,420,42,"The cat turned around"]]},
+ {name:"🌙 Night Garden",paint:garden,diffs:[
+  [508,70,44,"The moon changed phase"],[348,76,28,"A star went out"],[252,304,36,"A window went dark"],
+  [428,168,36,"A smoke puff vanished"],[300,324,32,"A red bulb joined the lights"],[518,286,42,"The tree turned purple"],
+  [404,454,30,"A blue flower is missing"],[250,160,36,"The fireflies flew away"],[300,332,32,"A wreath appeared on the door"],
+  [84,255,30,"The owl winked"],[300,440,34,"A stepping stone vanished"]]},
+ {name:"🧺 Harvest Market",paint:market,diffs:[
+  [464,282,52,"The stall awning changed color"],[342,338,34,"A pumpkin is missing"],[300,300,44,"The pumpkin price changed"],
+  [282,152,36,"A balloon floated away"],[512,214,34,"A window lit up"],[436,76,30,"A bird flipped direction"],
+  [308,392,60,"The cat moved across the market",520,96],[206,150,34,"A balloon changed places",206,206]]},
+ {name:"❄️ Winter Cabin",paint:winter,diffs:[
+  [348,314,36,"A window went dark"],[414,178,34,"An extra smoke puff appeared"],[112,350,40,"The scarf changed color"],
+  [125,336,30,"The carrot nose flipped"],[112,396,28,"A button vanished"],[451,414,58,"The penguin waddled over",516,386],
+  [291,336,30,"The door wreath vanished"],[112,300,30,"The hat band changed color"]]}];
+// fix market balloon diff: it is the missing teal balloon (already listed) — drop duplicate entry
+LEVELS[3].diffs.pop();
+let lvl=0,found=new Set(),score=0,miss=0,sec=0,timer=null,playing=false,hints=0,streak=0,lastFind=0;
+let stars={};try{stars=JSON.parse(localStorage.getItem("twintales-stars")||"{}")}catch(e){}
+const panels=[$("pa"),$("pb")];
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function render(){
+ const L=LEVELS[lvl];
+ panels.forEach((p,v)=>{p.querySelectorAll("svg,.ring,.hintring,.float").forEach(e=>e.remove());
+  p.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 600 480" role="img" aria-label="picture ${v?"B":"A"}">${L.paint(v)}</svg>`)});
+ $("levels").innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" class="${i===lvl?"on":""}">${l.name}${stars[i]?`<small>${"★".repeat(stars[i])}</small>`:""}</button>`).join("");
+ document.querySelectorAll("#levels button").forEach(b=>b.onclick=()=>start(+b.dataset.i));
+ $("dots").innerHTML=L.diffs.map((_,i)=>`<div class="dot ${found.has(i)?"f":""}"></div>`).join("");
+ $("found").textContent=found.size+"/"+L.diffs.length;
+ $("score").textContent=score;$("miss").textContent=miss;$("time").textContent=fmt(sec);
+ $("streak").textContent="×"+(1+Math.min(streak,4));
+ $("prog").style.width=(found.size/L.diffs.length*100)+"%";
+ panels.forEach(p=>{const svg=p.querySelector("svg");svg.onclick=e=>click(e,p,svg)});
+ found.forEach(i=>mark(i));
+}
+function centers(d){return d.length>5?[[d[4],d[1]],[d[5],d[1]]]:[[d[0],d[1]]]}
+function mark(i){const d=LEVELS[lvl].diffs[i];
+ panels.forEach((p,v)=>{const[cx,cy]=centers(d)[Math.min(v,centers(d).length-1)];
+  const el=document.createElement("div");el.className="ring";
+  el.style.left=`calc(10px + (100% - 20px) * ${cx/600})`;el.style.top=`calc(10px + (100% - 20px) * ${cy/480})`;
+  el.style.width=`calc((100% - 20px) * ${d[2]*2/600})`;p.appendChild(el)})}
+function floatText(p,x,y,txt){const el=document.createElement("div");el.className="float";el.textContent=txt;
+ el.style.left=`calc(10px + (100% - 20px) * ${x/600})`;el.style.top=`calc(10px + (100% - 20px) * ${y/480})`;
+ p.appendChild(el);setTimeout(()=>el.remove(),1000)}
+function click(e,p,svg){if(!playing)return;const b=svg.getBoundingClientRect();
+ const x=(e.clientX-b.left)/b.width*600,y=(e.clientY-b.top)/b.height*480;
+ const i=LEVELS[lvl].diffs.findIndex((d,j)=>!found.has(j)&&centers(d).some(c=>Math.hypot(x-c[0],y-c[1])<=d[2]+8));
+ if(i>=0){found.add(i);const now=Date.now();
+  streak=(now-lastFind<4500&&lastFind)?streak+1:0;lastFind=now;
+  const gain=100+Math.min(streak,4)*50;score+=gain;
+  $("msg").textContent="✔ "+LEVELS[lvl].diffs[i][3]+"!"+(streak?" 🔥 Streak bonus +"+(gain-100):"");
+  render();floatText(p,x,y,"+"+gain);
+  if(found.size===LEVELS[lvl].diffs.length)win();}
+ else{miss++;streak=0;score=Math.max(0,score-25);sec+=5;$("msg").textContent="✖ Not there — +5 seconds.";
+  p.classList.remove("shake");void p.offsetWidth;p.classList.add("shake");render()}}
+function confetti(){const cols=["#ffd166","#ff7b6b","#2ec4b6","#7bdff2","#ff8fab"];
+ for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";
+  d.style.left=Math.random()*100+"vw";d.style.width=d.style.height=(6+Math.random()*8)+"px";
+  d.style.background=cols[i%5];d.style.borderRadius=Math.random()>.5?"50%":"2px";
+  d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=(Math.random()*.5)+"s";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}}
+function win(){playing=false;clearInterval(timer);
+ const timeBonus=Math.max(0,600-sec*2),clean=(miss===0&&hints===0)?300:0;
+ score+=timeBonus+clean;
+ const st=(miss<=2&&hints===0)?3:miss<=5?2:1;
+ if(!stars[lvl]||stars[lvl]<st){stars[lvl]=st;try{localStorage.setItem("twintales-stars",JSON.stringify(stars))}catch(e){}}
+ $("mtitle").textContent=lvl===LEVELS.length-1?"🏆 You finished Twin Tales!":"Level complete!";
+ $("mstars").textContent="★★★".slice(0,st)+"☆☆☆".slice(0,3-st);
+ $("mtext").innerHTML=`${LEVELS[lvl].name} solved in ${fmt(sec)} with ${miss} misses.<br>Time bonus +${timeBonus}${clean?" · Clean card +300 🏅":""}<br><b>Score: ${score}</b>`;
+ $("next").textContent=lvl===LEVELS.length-1?"Play again ↺":"Next level ▶";
+ $("modal").classList.add("show");render();confetti()}
+function start(i){lvl=i;found=new Set();miss=0;hints=0;streak=0;lastFind=0;sec=0;playing=true;
+ $("modal").classList.remove("show");$("msg").textContent="Click a difference in either picture.";
+ clearInterval(timer);timer=setInterval(()=>{sec++;$("time").textContent=fmt(sec)},1000);render()}
+$("restart").onclick=()=>start(lvl);
+$("next").onclick=()=>start((lvl+1)%LEVELS.length);
+function hint(){if(!playing)return;const i=LEVELS[lvl].diffs.findIndex((_,j)=>!found.has(j));if(i<0)return;
+ hints++;score=Math.max(0,score-30);const d=LEVELS[lvl].diffs[i];
+ render();
+ panels.forEach((p,v)=>{const[cx,cy]=centers(d)[Math.min(v,centers(d).length-1)];
+  const el=document.createElement("div");el.className="hintring";
+  el.style.left=`calc(10px + (100% - 20px) * ${cx/600})`;el.style.top=`calc(10px + (100% - 20px) * ${cy/480})`;
+  el.style.width=`calc((100% - 20px) * ${(d[2]+18)*2/600})`;p.appendChild(el);
+  setTimeout(()=>el.remove(),1700)});
+ $("msg").textContent="💡 Look inside the dashed circle…"}
+$("hint").onclick=hint;
+document.addEventListener("keydown",e=>{if(e.key==="h"||e.key==="H")hint();if(e.key==="r"||e.key==="R")start(lvl)});
+// screenshot mode: ?shot=<level> pre-finds 3 differences, frozen clock
+const q=new URLSearchParams(location.search);
+if(q.has("shot")){start(Math.min(LEVELS.length-1,+q.get("shot")||0));clearInterval(timer);sec=47;score=350;streak=2;
+ [1,5,9].forEach(i=>{if(i<LEVELS[lvl].diffs.length)found.add(i)});if(found.size<3)found.add(0);
+ const last=[...found].pop();$("msg").textContent="✔ "+LEVELS[lvl].diffs[last][3]+"!  "+(LEVELS[lvl].diffs.length-found.size)+" still hiding…";render()}
+else start(0);
+</script></body></html>
