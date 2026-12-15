@@ -180,7 +180,7 @@ function garden(v){let s=`<defs><linearGradient id="ng${v}" x1="0" y1="0" x2="0"
  s+='<path d="M84 266 Q300 332 518 260" stroke="rgba(255,255,255,.5)" stroke-width="2.4" fill="none"/>';
  for(let i=0;i<10;i++){const x=104+i*46,y=280+Math.sin(i/9*Math.PI)*27-(i>5?(i-5)*8:0);
    s+=C(x,y,9,"rgba(255,233,163,.28)")+C(x,y,6.4,["#ffd166","#ff8fab","#7bdff2"][i%3])}
- if(v)s+=C(300,324,8,"#ff3860");
+ if(v)s+=C(311,307,8,"#ff3860");
  // path stones (count diff), flowers, mushrooms, fence
  s+=P("280,480 320,480 309,394 291,394","#cbb27a");
  const stones=v?3:4;for(let i=0;i<stones;i++)s+=E(300,462-i*22,17-i*2,7,"#e8d8a8");
@@ -275,17 +275,17 @@ const LEVELS=[
   [448,394,38,"The menu price went up"],[168,184,34,"A sill flower vanished"],[520,420,42,"The cat turned around"]]},
  {name:"🌙 Night Garden",paint:garden,diffs:[
   [508,70,44,"The moon changed phase"],[348,76,28,"A star went out"],[252,304,36,"A window went dark"],
-  [428,168,36,"A smoke puff vanished"],[300,324,32,"A red bulb joined the lights"],[518,286,42,"The tree turned purple"],
-  [404,454,30,"A blue flower is missing"],[250,160,36,"The fireflies flew away"],[300,332,32,"A wreath appeared on the door"],
+  [428,168,36,"A smoke puff vanished"],[311,307,18,"A red bulb joined the lights"],[518,286,42,"The tree turned purple"],
+  [404,454,30,"A blue flower is missing"],[250,160,36,"The fireflies flew away"],[300,332,20,"A wreath appeared on the door"],
   [84,255,30,"The owl winked"],[300,404,34,"A stepping stone vanished"]]},
  {name:"🧺 Harvest Market",paint:market,diffs:[
   [450,279,64,"The stall awning changed color"],[342,338,34,"A pumpkin is missing"],[300,300,44,"The pumpkin price changed"],
   [282,152,36,"A balloon floated away"],[485,217,34,"A window lit up"],[436,76,30,"A bird flew away"],
   [308,392,60,"The cat moved across the market",520,96],[206,150,34,"A balloon changed places",206,206]]},
  {name:"❄️ Winter Cabin",paint:winter,diffs:[
-  [348,314,36,"A window went dark"],[414,178,34,"An extra smoke puff appeared"],[112,350,40,"The scarf changed color"],
-  [112,336,30,"The carrot nose flipped"],[112,396,28,"A button vanished"],[451,414,58,"The penguin waddled over",516,386],
-  [291,336,30,"The door wreath vanished"],[112,300,30,"The hat band changed color"]]}];
+  [348,314,36,"A window went dark"],[414,178,34,"An extra smoke puff appeared"],[112,352,22,"The scarf changed color"],
+  [112,336,16,"The carrot nose flipped"],[112,396,28,"A button vanished"],[451,414,58,"The penguin waddled over",516,386],
+  [291,336,30,"The door wreath vanished"],[112,300,24,"The hat band changed color"]]}];
 // fix market balloon diff: it is the missing teal balloon (already listed) — drop duplicate entry
 LEVELS[3].diffs.pop();
 let lvl=0,found=new Set(),score=0,miss=0,sec=0,timer=null,playing=false,hints=0,streak=0,lastFind=0;
@@ -303,10 +303,12 @@ function render(){
  $("score").textContent=score;$("miss").textContent=miss;$("time").textContent=fmt(sec);
  $("streak").textContent="×"+(1+Math.min(streak,4));
  $("prog").style.width=(found.size/L.diffs.length*100)+"%";
- panels.forEach(p=>{const svg=p.querySelector("svg");svg.onclick=e=>click(e,p,svg)});
+ panels.forEach((p,v)=>{const svg=p.querySelector("svg");svg.onclick=e=>click(e,p,svg,v)});
  found.forEach(i=>mark(i));
 }
 function centers(d){return d.length>5?[[d[4],d[1]],[d[5],d[1]]]:[[d[0],d[1]]]}
+function centerFor(d,v){const c=centers(d);return c[Math.min(v,c.length-1)]}
+function hitR(d){return d[2]+(d[2]<=32?8:d[2]<=44?6:3)}
 function mark(i){const d=LEVELS[lvl].diffs[i];
  panels.forEach((p,v)=>{const[cx,cy]=centers(d)[Math.min(v,centers(d).length-1)];
   const el=document.createElement("div");el.className="ring";
@@ -315,11 +317,11 @@ function mark(i){const d=LEVELS[lvl].diffs[i];
 function floatText(p,x,y,txt){const el=document.createElement("div");el.className="float";el.textContent=txt;
  el.style.left=`calc(10px + (100% - 20px) * ${x/600})`;el.style.top=`calc(10px + (100% - 20px) * ${y/480})`;
  p.appendChild(el);setTimeout(()=>el.remove(),1000)}
-function click(e,p,svg){if(!playing)return;const b=svg.getBoundingClientRect();
+function click(e,p,svg,v){if(!playing)return;const b=svg.getBoundingClientRect();
  const x=(e.clientX-b.left)/b.width*600,y=(e.clientY-b.top)/b.height*480;
  let i=-1,best=1e9;LEVELS[lvl].diffs.forEach((d,j)=>{if(found.has(j))return;
-  const dist=Math.min(...centers(d).map(c=>Math.hypot(x-c[0],y-c[1])));
-  if(dist<=d[2]+16&&dist<best){best=dist;i=j}});
+  const c=centerFor(d,v),dist=Math.hypot(x-c[0],y-c[1]),r=hitR(d),score=dist/r;
+  if(dist<=r&&score<best){best=score;i=j}});
  if(i>=0){found.add(i);const now=Date.now();
   streak=(now-lastFind<4500&&lastFind)?streak+1:0;lastFind=now;
   const gain=100+Math.min(streak,4)*50;score+=gain;
@@ -350,7 +352,7 @@ function start(i){lvl=i;found=new Set();miss=0;hints=0;streak=0;lastFind=0;sec=0
 $("restart").onclick=()=>start(lvl);
 $("next").onclick=()=>start((lvl+1)%LEVELS.length);
 function hint(){if(!playing)return;const i=LEVELS[lvl].diffs.findIndex((_,j)=>!found.has(j));if(i<0)return;
- hints++;score=Math.max(0,score-30);const d=LEVELS[lvl].diffs[i];
+ hints++;streak=0;lastFind=0;score=Math.max(0,score-30);const d=LEVELS[lvl].diffs[i];
  render();
  panels.forEach((p,v)=>{const[cx,cy]=centers(d)[Math.min(v,centers(d).length-1)];
   const el=document.createElement("div");el.className="hintring";
