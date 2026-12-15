@@ -8,7 +8,7 @@ runs out.
 
 ## Features
 
-- **5 hand-built levels, 47 differences** — Harbor Morning, Cozy Bakery,
+- **5 hand-built levels, 48 differences** — Harbor Morning, Cozy Bakery,
   Night Garden, Harvest Market, and Winter Cabin
 - **Varied difference types** — missing objects, colour changes, moved items,
   resizes, flips, and count changes

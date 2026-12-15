@@ -268,7 +268,7 @@ const LEVELS=[
   [512,64,46,"The sun shrank and turned orange"],[424,94,42,"A cloud vanished"],[88,55,32,"The lighthouse flag is gone"],
   [88,196,40,"Lighthouse stripes changed color"],[202,356,44,"The sail turned yellow"],[173,244,34,"A window lit up"],
   [550,360,32,"An extra buoy appeared"],[504,430,40,"A crate changed color"],[558,240,40,"The tree turned autumn-red"],
-  [148,142,30,"An extra bird flew in"],[474,226,40,"The windmill lost a blade"],[102,438,44,"The cat moved along the dock",76,128]]},
+  [148,142,30,"An extra bird flew in"],[474,226,40,"The windmill lost a blade"],[414,414,48,"The right boat turned around and changed color"],[102,438,44,"The cat moved along the dock",76,128]]},
  {name:"🥐 Cozy Bakery",paint:bakery,diffs:[
   [118,88,32,"A bird appeared in the window"],[420,135,52,"The sign gained a star"],[384,202,36,"The cake icing changed color"],
   [504,300,36,"A croissant is missing"],[96,262,34,"The clock shows a new time"],[215,390,36,"The plant lost its flowers"],
@@ -311,13 +311,13 @@ function mark(i){const d=LEVELS[lvl].diffs[i];
  panels.forEach((p,v)=>{const[cx,cy]=centers(d)[Math.min(v,centers(d).length-1)];
   const el=document.createElement("div");el.className="ring";
   el.style.left=`calc(10px + (100% - 20px) * ${cx/600})`;el.style.top=`calc(10px + (100% - 20px) * ${cy/480})`;
-  el.style.width=`calc((100% - 20px) * ${d[2]*2/600})`;p.appendChild(el)})}
+  el.style.width=`calc((100% - 20px) * ${d[2]*1.45/600})`;p.appendChild(el)})}
 function floatText(p,x,y,txt){const el=document.createElement("div");el.className="float";el.textContent=txt;
  el.style.left=`calc(10px + (100% - 20px) * ${x/600})`;el.style.top=`calc(10px + (100% - 20px) * ${y/480})`;
  p.appendChild(el);setTimeout(()=>el.remove(),1000)}
 function click(e,p,svg){if(!playing)return;const b=svg.getBoundingClientRect();
  const x=(e.clientX-b.left)/b.width*600,y=(e.clientY-b.top)/b.height*480;
- const i=LEVELS[lvl].diffs.findIndex((d,j)=>!found.has(j)&&centers(d).some(c=>Math.hypot(x-c[0],y-c[1])<=d[2]+8));
+ const i=LEVELS[lvl].diffs.findIndex((d,j)=>!found.has(j)&&centers(d).some(c=>Math.hypot(x-c[0],y-c[1])<=d[2]+16));
  if(i>=0){found.add(i);const now=Date.now();
   streak=(now-lastFind<4500&&lastFind)?streak+1:0;lastFind=now;
   const gain=100+Math.min(streak,4)*50;score+=gain;
